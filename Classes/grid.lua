@@ -23,13 +23,14 @@ function grid:new(height, width, pixelSize)
     gridClass.pixels = {}
     gridClass.column = width / pixelSize
     gridClass.row = height / pixelSize
-    for iRow=1, gridClass.row, 1 do
+    for iRow=1, gridClass.row-1, 1 do
         table.insert(gridClass.pixels, {})
-        for iColumn=1, gridClass.column, 1 do
+        table.insert(gridClass.pixels[iRow], {type = "bedRock", color = "gray"})
+        for iColumn=1, gridClass.column-1, 1 do
             table.insert(gridClass.pixels[iRow], {type = "blank", color = "none"})
         end
+        table.insert(gridClass.pixels[iRow], {type = "bedRock", color = "gray"})
     end
-
     return gridClass
 end
 
@@ -38,6 +39,8 @@ function grid:draw()
         for keyPixels, pixels in ipairs(rows) do 
             if pixels.type == "sand" then
                 love.graphics.setColor(love.math.colorFromBytes(203,189,147, 255))
+            elseif pixels.type == "bedRock" then
+                love.graphics.setColor(love.math.colorFromBytes(255,255,255, 255))
             else
                 love.graphics.setColor(love.math.colorFromBytes(0,0,0,255))
             end
@@ -47,7 +50,27 @@ function grid:draw()
 end
 
 function grid:changePixelType(x, y, pixelType)
-    self.pixels[1][1].type = "sand"
+    if x<self.row and y<self.column and x>0 and y>0 then
+        if self.pixels[x][y].type == "bedRock" then
+        else
+            self.pixels[x][y].type = pixelType
+        end
+    end
+end
+
+function grid:update()
+    for keyX, rows in ipairs(self.pixels) do 
+        for keyY, pixels in ipairs(rows) do 
+            if pixels.type == "sand" then
+                if self.pixels[keyX][keyY+1].type == "blank" then
+                    self.pixels[keyX][keyY].type = "blank"
+                    self.pixels[keyX][keyY+1].type = "sand"
+                elseif self.pixels[keyX][keyY+1].type == "bedRock" then
+                    self.pixels[keyX][keyY].type = "sand"
+                end
+            end
+        end
+    end
 end
 
 return grid
