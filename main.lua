@@ -28,6 +28,7 @@ local myGrid = grid:new(love.graphics.getWidth(), love.graphics.getHeight(), 5)
 
 function love.update(dt)
 	updateWindow()
+	myGrid:update()
 	chekInputs()
 end
 
@@ -38,7 +39,5 @@ end
 function chekInputs()
 	if love.mouse.isDown(1) then
 		myGrid:changePixelType(round(love.mouse.getX()/5), round(love.mouse.getY()/5), "sand")
-	elseif love.mouse.isDown(2) then
-		myGrid:update()
 	end
 end
